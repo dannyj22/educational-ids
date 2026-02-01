@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational IDS - Network Traffic Analysis</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">🛡️</span>
+                <h1>Educational IDS</h1>
+            </div>
+            <span class="subtitle">Intrusion Detection & Network Traffic Analysis</span>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator" id="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Idle</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Control Panel -->
+        <section class="control-panel glass-card">
+            <h2>Control Panel</h2>
+            <div class="control-buttons">
+                <div class="control-group">
+                    <label>Capture Mode:</label>
+                    <button class="btn btn-primary" id="btn-start-sim" onclick="startCapture('simulation')">
+                        ▶ Start Simulation
+                    </button>
+                    <button class="btn btn-secondary" id="btn-start-live" onclick="startCapture('live')">
+                        📡 Live Capture
+                    </button>
+                    <button class="btn btn-danger" id="btn-stop" onclick="stopCapture()" disabled>
+                        ⏹ Stop
+                    </button>
+                </div>
+                <div class="control-group">
+                    <label>Simulate Attacks:</label>
+                    <button class="btn btn-attack" onclick="simulateAttack('port_scan')">
+                        🔍 Port Scan
+                    </button>
+                    <button class="btn btn-attack" onclick="simulateAttack('syn_flood')">
+                        🌊 SYN Flood
+                    </button>
+                    <button class="btn btn-attack" onclick="simulateAttack('icmp_flood')">
+                        📶 ICMP Flood
+                    </button>
+                    <button class="btn btn-attack" onclick="simulateAttack('mixed')">
+                        🎲 Mixed
+                    </button>
+                </div>
+                <div class="control-group">
+                    <button class="btn btn-outline" onclick="resetStats()">
+                        🔄 Reset Stats
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Overview -->
+        <section class="stats-overview">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-packets">0</span>
+                    <span class="stat-label">Total Packets</span>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">💾</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-bytes">0 B</span>
+                    <span class="stat-label">Total Data</span>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-pps">0</span>
+                    <span class="stat-label">Packets/sec</span>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🚨</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-alerts">0</span>
+                    <span class="stat-label">Active Alerts</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="charts-row">
+            <div class="chart-container glass-card">
+                <h3>Traffic Volume (Packets/sec)</h3>
+                <canvas id="traffic-chart"></canvas>
+            </div>
+            <div class="chart-container glass-card chart-small">
+                <h3>Protocol Distribution</h3>
+                <canvas id="protocol-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Alerts and Packets Row -->
+        <section class="data-row">
+            <!-- Alerts Panel -->
+            <div class="alerts-panel glass-card">
+                <h3>🚨 Security Alerts</h3>
+                <div class="alerts-list" id="alerts-list">
+                    <div class="no-data">No alerts detected. Start capture or simulate an attack.</div>
+                </div>
+            </div>
+
+            <!-- Packets Log -->
+            <div class="packets-panel glass-card">
+                <h3>📦 Recent Packets</h3>
+                <div class="packets-table-wrapper">
+                    <table class="packets-table" id="packets-table">
+                        <thead>
+                            <tr>
+                                <th>Protocol</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Size</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packets-tbody">
+                            <tr><td colspan="4" class="no-data">Waiting for packets...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Info Panel (shown when alert is selected) -->
+        <div class="edu-modal" id="edu-modal">
+            <div class="edu-modal-content glass-card">
+                <button class="edu-modal-close" onclick="closeEduModal()">×</button>
+                <h2 id="edu-title">Alert Details</h2>
+                <div class="edu-severity" id="edu-severity">Severity: Medium</div>
+                <div class="edu-section">
+                    <h4>📋 Description</h4>
+                    <p id="edu-description">Loading...</p>
+                </div>
+                <div class="edu-section">
+                    <h4>🔬 How was this detected?</h4>
+                    <p id="edu-explanation">Loading...</p>
+                </div>
+                <div class="edu-section">
+                    <h4>🛡️ Mitigation</h4>
+                    <p id="edu-mitigation">Loading...</p>
+                </div>
+                <div class="edu-section">
+                    <h4>📊 Details</h4>
+                    <p id="edu-details">Loading...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Educational IDS v1.0 | For learning and demonstration purposes only</p>
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
